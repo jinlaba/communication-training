@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>沟通训练 · 填空背诵卡</title>
+<style>
+  :root{
+    --bg:#faf8f3; --panel:#fffdf8; --ink:#26251f; --muted:#6b685c;
+    --line:#e3ded0; --accent:#8a6d1f; --gap:#b8860b;
+    --ans-bg:#e9f5ea; --ans-ink:#166534; --brand:#1f4e5f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+    line-height:1.8;font-size:15px}
+  .bar{position:sticky;top:0;z-index:20;background:var(--panel);
+    border-bottom:1px solid var(--line);padding:10px 18px;
+    display:flex;gap:12px;align-items:center;flex-wrap:wrap;
+    box-shadow:0 2px 8px rgba(0,0,0,.04)}
+  .bar .title{font-weight:600;font-size:16px;color:var(--brand);margin-right:auto}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:7px;
+    padding:6px 12px;font-size:13px;cursor:pointer;color:var(--ink)}
+  .btn:hover{border-color:var(--brand);color:var(--brand)}
+  .btn.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .prog{font-size:13px;color:var(--muted);min-width:96px;text-align:right}
+  .prog b{color:var(--brand)}
+  .pbar{height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}
+  .pbar i{display:block;height:100%;background:var(--brand);width:0;transition:width .2s}
+  .nav{position:sticky;top:57px;z-index:19;background:var(--panel);
+    border-bottom:1px solid var(--line);padding:7px 18px;display:flex;gap:6px;
+    overflow-x:auto;white-space:nowrap}
+  .nav a{font-size:13px;color:var(--muted);text-decoration:none;padding:3px 9px;
+    border-radius:6px}
+  .nav a:hover{background:#efe9d9;color:var(--ink)}
+  main{max-width:920px;margin:0 auto;padding:26px 20px 80px}
+  h1{font-size:22px;color:var(--brand);border-bottom:2px solid var(--brand);
+    padding-bottom:8px;margin:44px 0 18px}
+  h2{font-size:18px;color:var(--brand);margin:30px 0 12px;
+    border-left:4px solid var(--brand);padding-left:10px}
+  h3{font-size:15px;margin:20px 0 8px;color:#3b3a33}
+  p{margin:9px 0}
+  ul,ol{margin:8px 0;padding-left:24px}
+  li{margin:4px 0}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px;
+    background:#fff;border-radius:8px;overflow:hidden}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:#f0ead9;font-weight:600}
+  tr:nth-child(even) td{background:#fcfaf4}
+  .note{background:#f3efe2;border-left:4px solid var(--accent);
+    padding:9px 13px;margin:12px 0;border-radius:0 8px 8px 0;color:#4a4638}
+  .code{background:#f4f1e8;border:1px solid var(--line);border-radius:8px;
+    padding:12px 15px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:13px;white-space:pre-wrap;line-height:2.1;margin:12px 0}
+  .g{cursor:pointer;border-bottom:2px dashed var(--gap);padding:0 2px;
+    border-radius:3px;transition:background .12s}
+  .g .ph{color:var(--gap);letter-spacing:1px}
+  .g .an{display:none;color:var(--ans-ink);background:var(--ans-bg);
+    padding:0 4px;border-radius:3px;font-weight:500}
+  .g:hover{background:#fdf6e0}
+  .g:hover .ph,.g.open .ph,body.showall .ph{display:none}
+  .g:hover .an,.g.open .an,body.showall .an{display:inline}
+  .g.done{border-bottom-color:#7aa87f}
+  .hint{background:#eef3f6;border-left:4px solid var(--brand);padding:10px 14px;
+    border-radius:0 8px 8px 0;margin:18px 0;color:#28414b;font-size:14px}
+  .tag{display:inline-block;background:#e7eef1;color:var(--brand);
+    font-size:12px;border-radius:5px;padding:1px 7px;margin-right:6px}
+  .key{background:#fff8e1;border:1px solid #e6d9a8;border-radius:8px;
+    padding:12px 16px;margin:14px 0}
+  .key .row{margin:6px 0}
+  @media print{.bar,.nav{display:none}main{padding:0}.g .an{display:inline!important}.g .ph{display:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <span class="title">沟通训练 · 填空背诵卡</span>
+  <button class="btn" id="toggleAll">显示全部答案</button>
+  <button class="btn" id="reset">重置进度</button>
+  <span class="prog">已复习 <b id="cnt">0</b> / <span id="tot">0</span><div class="pbar"><i id="fill"></i></div></span>
+</div>
+<div class="nav">
+  <a href="#p1">一·内核</a><a href="#p2">二·五问骨架</a><a href="#p3">三·三张卡</a>
+  <a href="#p4">四·每问速记</a><a href="#p5">五·现场急救</a>
+  <a href="#p6">六·工作类型题</a><a href="#p7">七·生活类型题</a>
+</div>
+<main>
+
+<div class="hint">
+  <b>怎么用：</b>虚线处是要背的点。<b>鼠标悬停</b>临时看答案，<b>点击</b>锁定显示并记为「已复习」，顶部按钮一键揭示。进度存本机，明天打开接着背。<br>
+  <span class="tag">背法</span>先遮住答案自己说，说不出的才是要背的；能秒答的可以点一下标记过去。打印时答案自动全显，可打出来纸背。
+</div>
+
+<h1 id="p1">一、内核（就三句）</h1>
+
+<h2>1.1 一句话</h2>
+<p>沟通不是把话说漂亮，是<span class="g" data-a="设计一个让对方有动力行动的信息结构"></span>。</p>
+<p>验收只有一条：<span class="g" data-a="说完之后，他做了什么"></span>。不是「<span class="g" data-a="我说清楚了吗"></span>」，是「<span class="g" data-a="他动了没有"></span>」。</p>
+
+<h2>1.2 三个不能用五问的场</h2>
+<table>
+<tr><th>场</th><th>该用什么</th></tr>
+<tr><td><span class="g" data-a="情绪没落地"></span></td><td><span class="g" data-a="只接人，不设计内容"></span></td></tr>
+<tr><td><span class="g" data-a="只是同步信息"></span></td><td><span class="g" data-a="结论 + 三条"></span></td></tr>
+<tr><td><span class="g" data-a="亲密关系"></span></td><td><span class="g" data-a="只练倾听"></span></td></tr>
+</table>
+<div class="note"><b>五问是<span class="g" data-a="职场和谈判"></span>的刀，不是<span class="g" data-a="家里"></span>的刀。</b>职场缺<span class="g" data-a="零件"></span>，家里缺<span class="g" data-a="入场券"></span>。</div>
+
+<h1 id="p2">二、五问骨架（总口诀）</h1>
+<div class="code">前置  ⓪ 他跟我什么关系？      → 这口能开多大
+入场券   他能不能听进去？      → 情绪没落地，后面全废
+ ① 他怎么看这件事？      → <span class="g" data-a="立框"></span>
+ ② 有什么是他没想到的？  → <span class="g" data-a="落差"></span>
+ ③ 这跟他有什么关系？    → <span class="g" data-a="利益"></span>
+ ④ 他要动，付多大代价？  → <span class="g" data-a="门槛"></span>
+ ⑤ 他答应了，怎么算数？  → <span class="g" data-a="回执"></span>
+防守  ⑥ 他不接，我怎么接？ → <span class="g" data-a="接招，不辩解"></span></div>
+<div class="key">
+<div class="row"><span class="tag">口诀</span><b>⓪关系 → 入场券 → <span class="g" data-a="框 → 差 → 利 → 门 → 回"></span> → ⑥接招</b></div>
+<div class="row"><span class="tag">铁律</span>五问<span class="g" data-a="填不满就不开口"></span>；空格不许编。唯一例外：临时被点名，直接走<span class="g" data-a="第⑥问"></span>兜底。</div>
+<div class="row"><span class="tag">底线</span>真话可不全说，<span class="g" data-a="假话绝不说"></span>——说假话，所有技巧失效。</div>
+</div>
+
+<h2>2.1 一步一问一信号</h2>
+<table>
+<tr><th>步</th><th>问自己</th><th>你做的动作（挖空）</th><th>他给的信号（挖空）</th></tr>
+<tr><td>⓪</td><td>什么关系？</td><td><span class="g" data-a="开口前先存余额"></span></td><td><span class="g" data-a="答应时不犹豫、没有但是"></span></td></tr>
+<tr><td>券</td><td>听得进去？</td><td><span class="g" data-a="先复述，再回答"></span></td><td><span class="g" data-a="他继续往下展开"></span></td></tr>
+<tr><td>①</td><td>他怎么看？</td><td><span class="g" data-a="开口给判断，再给分层框"></span></td><td><span class="g" data-a="他顺着你的框追问"></span></td></tr>
+<tr><td>②</td><td>他没想到的？</td><td><span class="g" data-a="他以为 A，其实卡在 B"></span></td><td><span class="g" data-a="他问为什么、具体说说"></span></td></tr>
+<tr><td>③</td><td>跟他什么关系？</td><td><span class="g" data-a="对你意味着___，不许有我"></span></td><td><span class="g" data-a="他问那我要做什么"></span></td></tr>
+<tr><td>④</td><td>付多大代价？</td><td><span class="g" data-a="日期 + 分钟 + 默认方案"></span></td><td><span class="g" data-a="当场出现一个时间"></span></td></tr>
+<tr><td>⑤</td><td>怎么算数？</td><td><span class="g" data-a="一句话 + 微信 + 你回个行"></span></td><td><span class="g" data-a="他做出一个动作"></span></td></tr>
+<tr><td>⑥</td><td>不接怎么接？</td><td><span class="g" data-a="先问具体，不辩解"></span></td><td><span class="g" data-a="他回到议题继续说"></span></td></tr>
+</table>
+
+<h1 id="p3">三、三张填空卡（背死，不用现场创作）</h1>
+<div class="key">
+<div class="row"><span class="tag">卡1</span><b>起手式</b>：关于【<span class="g" data-a="要让对方定的事"></span>】，我建议【<span class="g" data-a="你的方案"></span>】，因为【<span class="g" data-a="一条硬事实"></span>】。</div>
+<div class="row"><span class="tag">卡2</span><b>落差</b>：您可能以为【<span class="g" data-a="他现在相信的"></span>】，其实【<span class="g" data-a="有事实支撑的另一面"></span>】。</div>
+<div class="row"><span class="tag">卡3</span><b>收尾</b>：我把【<span class="g" data-a="具体东西"></span>】发您，您回个「<span class="g" data-a="行"></span>」，我按这个推进。</div>
+</div>
+<p><b>怎么算记住：</b>看到空 <span class="g" data-a="2 秒"></span>内填得出具体词。填不出就是这个空还没记住，再来一遍。<b>只填一层</b>，别想一次说完五问。</p>
+
+<h2>用一个场景填一遍（示例：谈薪）</h2>
+<table>
+<tr><th>卡</th><th>填法示例</th></tr>
+<tr><td>1</td><td>关于【我的薪资】，我建议【一个数，固定】，因为【上家一项可核验的硬业绩】</td></tr>
+<tr><td>2</td><td>您可能以为【这个数偏高】，其实【我能带团队、能直接上手】</td></tr>
+<tr><td>3</td><td>我把【能落地的三个动作清单】发您，您回个「行」</td></tr>
+</table>
+
+<h1 id="p4">四、每问速记（做法 + 判据）</h1>
+
+<h2>⓪ 关系：开口前先存余额</h2>
+<ul>
+<li>赞美 = <span class="g" data-a="发现差异 + 赞美行为"></span>；三要素：<span class="g" data-a="具体、带名字、轻轻一句"></span>。夸完接一个相关问题，给对方接话的梯子。</li>
+<li>求助三要件：<span class="g" data-a="别人帮得了 / 自己值得帮 / 留可选项"></span>；先干为敬，证明已尽力、卡在哪。</li>
+<li>道歉不是「我错了」，是「<span class="g" data-a="你是对的"></span>」；接纳情绪那段<span class="g" data-a="不出现否定句"></span>。</li>
+<li>翻车长相：<span class="g" data-a="只在有事时找人"></span>。</li>
+</ul>
+
+<h2>入场券：家里和工作都先用它</h2>
+<ul>
+<li>三框：<span class="g" data-a="事实 / 情绪 / 期待"></span>。出现「<span class="g" data-a="总是、老是、每次、永远"></span>」＝情绪已上线。</li>
+<li>三步确认：① <span class="g" data-a="确认事实：你的意思是……对吗"></span>　② <span class="g" data-a="呼应情绪：这事换我也会着急"></span>　③ <span class="g" data-a="明确行动：所以接下来我们……"></span></li>
+<li>留白：对方说完，默数 <span class="g" data-a="1-2-3"></span> 再开口，追回的信息往往更关键。</li>
+<li>判据：他讲完一段，你的第一句是<span class="g" data-a="复述"></span>还是<span class="g" data-a="回答"></span>？直接回答＝没接住。</li>
+<li>冲突信号：要么<span class="g" data-a="沉默"></span>，要么<span class="g" data-a="暴力"></span>（打断/贴标签/你总是）——安全感没了。</li>
+<li>修复第一句：「<span class="g" data-a="我不是要 X，我是要 Y"></span>」。</li>
+</ul>
+
+<h2>① 立框：他怎么看</h2>
+<ul>
+<li>开口第一句给<span class="g" data-a="判断"></span>，不给身份。句式：「<span class="g" data-a="这事我看是三层：X / Y / Z，关键在 Y"></span>」。</li>
+<li>开口前想好一个 <span class="g" data-a="≤13 字"></span> 的标题；忘词时复述标题续命。</li>
+<li>你问什么，他的注意力就在什么上——<span class="g" data-a="预设式提问"></span>本身也是立框。</li>
+<li>非语言 SOFTEN：<span class="g" data-a="微笑、开放姿态、身体前倾、适度接触、眼神接触、点头"></span>。语言与流露矛盾时，对方信<span class="g" data-a="流露"></span>。</li>
+<li>翻车：讲了半天，对方说「<span class="g" data-a="嗯，然后呢"></span>」——框没立起来。</li>
+</ul>
+
+<h2>② 落差：他没想到的</h2>
+<ul>
+<li>「<span class="g" data-a="多数人以为 A，实际卡在 B"></span>」——A 必须是他<span class="g" data-a="真的这么以为"></span>，不能是稻草人。</li>
+<li>反差句式：「<span class="g" data-a="不是 X，而是 Y"></span>」。</li>
+<li>讲<span class="g" data-a="损失"></span>比讲收益有效。精确数字比概数可信。</li>
+<li>病根是<span class="g" data-a="知识诅咒"></span>：你越熟，越说不出对方不知道什么。</li>
+</ul>
+
+<h2>③ 利益：跟他什么关系</h2>
+<ul>
+<li>「<span class="g" data-a="对你意味着 ___"></span>」——这句里<span class="g" data-a="不许出现「我」"></span>。</li>
+<li>别停在立场，往后退一步问「<span class="g" data-a="您为什么坚持这个？"></span>」。</li>
+<li><span class="g" data-a="立场可以不让，利益必须满足"></span>。</li>
+<li>利益三分：<span class="g" data-a="共同→合作 / 不同→交换 / 冲突→博弈"></span>。</li>
+<li>向上说服打组合：强准备 → <span class="g" data-a="提前吹风"></span> → 把反对者的意见<span class="g" data-a="融进方案"></span> → 可视化。</li>
+</ul>
+
+<h3>七个常用突破口（直接套的句式）</h3>
+<table>
+<tr><th>突破口</th><th>开口句式（挖空）</th></tr>
+<tr><td>投其所好</td><td><span class="g" data-a="麻烦您了，做完给您省半小时"></span></td></tr>
+<tr><td>儆其所恶</td><td><span class="g" data-a="资料不齐会被打回，多等一周"></span></td></tr>
+<tr><td>被认可欲</td><td><span class="g" data-a="您是这方面专家，只有您能判断"></span></td></tr>
+<tr><td>选择自由</td><td><span class="g" data-a="A 版还是 B 版？"></span></td></tr>
+<tr><td>非你不可</td><td><span class="g" data-a="这事只有你能搞定"></span></td></tr>
+<tr><td>团队一体</td><td><span class="g" data-a="咱们一起把它拿下"></span></td></tr>
+<tr><td>感谢</td><td><span class="g" data-a="多谢您上次帮忙，这次还有个事"></span></td></tr>
+</table>
+
+<h2>④ 门槛：他要付多大代价</h2>
+<ul>
+<li>三件套：<span class="g" data-a="日期 + 分钟数 + 默认方案"></span>。</li>
+<li>把「做不做」改成「<span class="g" data-a="要哪个"></span>」；排好路径，他只需<span class="g" data-a="否掉"></span>，不需启动。</li>
+<li>轻量可启动：先砍到「<span class="g" data-a="半小时能做完"></span>」。</li>
+<li>Yes, if：提条件不找借口——「可以，<span class="g" data-a="如果这周五前定下来"></span>」。</li>
+</ul>
+
+<h2>⑤ 回执：怎么算数</h2>
+<ul>
+<li>当场留痕：一句话总结 + 一条微信 + 一句「<span class="g" data-a="你回个行"></span>」。</li>
+<li>请他复述——<span class="g" data-a="复述得出才算听懂"></span>。收尾四要素：<span class="g" data-a="何人 / 何事 / 何时 / 后续检查"></span>。</li>
+<li>判据：他做出一个动作——<span class="g" data-a="回消息 / 转邮件 / 签字 / 拉群"></span>。</li>
+</ul>
+
+<h2>⑥ 接招：他不接怎么办</h2>
+<ul>
+<li>被调侃：认可对方的假设 → <span class="g" data-a="夸张到自己的利益点"></span>；全盘否认＝心虚。</li>
+<li>被质疑三步：① <span class="g" data-a="询问具体内容"></span>　② 同意事实但不放弃立场　③ 不接四种防御：<span class="g" data-a="逃避 / 否认 / 找借口 / 回击"></span>。</li>
+<li>反复施压：<span class="g" data-a="破唱片"></span>——询问具体 → 同意他有发言权 → 表明立场 → <span class="g" data-a="用同一句话重复拒绝"></span>。</li>
+<li>被点名即兴：谈<span class="g" data-a="感受或行动"></span> + 材料来自现场 + <span class="g" data-a="三分钟以内"></span>。</li>
+</ul>
+
+<h1 id="p5">五、现场急救（卡住时直接说）</h1>
+<table>
+<tr><th>现场症状</th><th>当场说什么（挖空）</th></tr>
+<tr><td>说了三句他没反应</td><td><span class="g" data-a="你现在最关心哪一块？我按你的顺序说"></span></td></tr>
+<tr><td>「你到底想说什么」</td><td><span class="g" data-a="砍掉铺垫，直接给结论：一句话，建议选 B"></span></td></tr>
+<tr><td>「我考虑一下」</td><td><span class="g" data-a="行。您最在意的是哪一块？我按那个补"></span></td></tr>
+<tr><td>他情绪上来了</td><td><span class="g" data-a="我不是要指责你，我是想确保这件事可控"></span></td></tr>
+<tr><td>你自己忘了框</td><td><span class="g" data-a="我简单说，就三点"></span></td></tr>
+<tr><td>被调侃接不住</td><td><span class="g" data-a="这个比喻挺有趣 + 把话拉回事实"></span></td></tr>
+<tr><td>被质疑开始辩解</td><td><span class="g" data-a="停。改成问句：你觉得我怎么调整更容易过"></span></td></tr>
+<tr><td>需要时间想</td><td><span class="g" data-a="让我想一分钟"></span></td></tr>
+</table>
+
+<h1 id="p6">六、工作类型题（他一说 → 我接）</h1>
+<div class="note">下表挖的是「你接」。先看左栏触发，遮住右栏自己说，说不出的才是要背的。每句 ≤25 字，一口气说完。</div>
+<table>
+<tr><th>他 / 场合说</th><th>你接（挖空）</th></tr>
+<tr><td>「先介绍一下你自己」</td><td><span class="g" data-a="我先给判断：这事我看是三层，关键在第三层"></span></td></tr>
+<tr><td>「说重点」／「你到底想说什么」</td><td><span class="g" data-a="一句话：建议选 B。理由是 XX"></span></td></tr>
+<tr><td>你正说到一半被打断</td><td><span class="g" data-a="我把这句说完，十秒"></span></td></tr>
+<tr><td>「为什么」</td><td><span class="g" data-a="您问的是数据口径，还是这个决定本身"></span></td></tr>
+<tr><td>「真的吗／有依据吗」</td><td><span class="g" data-a="我给您一个能自己验证的数：XX"></span></td></tr>
+<tr><td>他讲的全是你已知的事</td><td><span class="g" data-a="大家通常以为 XX，但卡点其实在 YY"></span></td></tr>
+<tr><td>被甩锅</td><td><span class="g" data-a="这部分我认。我现在要的是下一步谁做什么"></span></td></tr>
+<tr><td>只讲「我这很重要」</td><td><span class="g" data-a="对您来说，这意味着……"></span></td></tr>
+<tr><td>被质疑方案</td><td><span class="g" data-a="您的意见我已经放进第三稿了"></span></td></tr>
+<tr><td>「我考虑一下」</td><td><span class="g" data-a="行。您最在意的是哪一块？我按那个补"></span></td></tr>
+<tr><td>对方含糊答应</td><td><span class="g" data-a="那定周五三点，20 分钟过一遍。您没空我按 B 推"></span></td></tr>
+<tr><td>被塞新活</td><td><span class="g" data-a="这次接不了。如果只要 X 部分，我可以"></span></td></tr>
+<tr><td>老板同时塞两件事</td><td><span class="g" data-a="现在两件撞了：A 明天到期，B 您最关注。您定顺序"></span></td></tr>
+<tr><td>「你们怎么又延期了」</td><td><span class="g" data-a="原约定周三，今天周五。今天能给确定时间吗"></span></td></tr>
+<tr><td>求人帮忙</td><td><span class="g" data-a="这事只有您能判断。我做了两版，卡在 XX，半小时够"></span></td></tr>
+<tr><td>被批评</td><td><span class="g" data-a="您说的这部分我认。一周后我给您整改反馈"></span></td></tr>
+<tr><td>谈完收尾</td><td><span class="g" data-a="我发您三条：谁做、什么时候、怎么验。您回个行"></span></td></tr>
+<tr><td>微信／文字汇报</td><td><span class="g" data-a="结论：XX／依据：XX／下一步：XX"></span></td></tr>
+<tr><td>被点名即兴发言</td><td><span class="g" data-a="我谈一个观察、一个动作，两分钟"></span></td></tr>
+<tr><td>会议冷场</td><td><span class="g" data-a="我先起个头，抛三个选项……"></span></td></tr>
+<tr><td>向上汇报要资源</td><td><span class="g" data-a="这事我看是三层。今天只要您定第二层"></span></td></tr>
+<tr><td>跨部门催办</td><td><span class="g" data-a="原约定周三，今天周五。今天能给确定时间吗"></span></td></tr>
+<tr><td>提批评（第一次）</td><td><span class="g" data-a="这是第一次。我只说内容：表头先固定成模板"></span></td></tr>
+<tr><td>提批评（反复）</td><td><span class="g" data-a="这是第三次了。你以为慢，其实每次都要重对口径"></span></td></tr>
+<tr><td>拒绝领导</td><td><span class="g" data-a="这次接不了。如果只要 X 部分，我可以支持"></span></td></tr>
+<tr><td>谈薪被压价</td><td><span class="g" data-a="我要这个数。就一条：上家一项硬业绩"></span></td></tr>
+<tr><td>谈薪被问口径</td><td><span class="g" data-a="含税总应收余额。数我发您，您核"></span></td></tr>
+<tr><td>同事推活</td><td><span class="g" data-a="这部分我认。但我的排期到周五，您定优先级"></span></td></tr>
+<tr><td>客户投诉</td><td><span class="g" data-a="您说的我记下了。我先给一个确定的时间：明天中午"></span></td></tr>
+<tr><td>汇报坏消息</td><td><span class="g" data-a="结论：延期两天。原因一条，补救动作一条"></span></td></tr>
+<tr><td>领导问「你怎么看」</td><td><span class="g" data-a="我的判断是选 B。理由一条，风险一条"></span></td></tr>
+<tr><td>同事抱怨／倾诉</td><td><span class="g" data-a="听上去这份工作对你很重要"></span></td></tr>
+<tr><td>你不确定听懂了</td><td><span class="g" data-a="你的意思是……对吗"></span></td></tr>
+<tr><td>对方说「效率有点低」</td><td><span class="g" data-a="具体指哪个环节？多久了？"></span></td></tr>
+<tr><td>问完好问题冷场</td><td><span class="g" data-a="只复述他的关键词，加问号"></span></td></tr>
+<tr><td>布置关键任务</td><td><span class="g" data-a="你复述一遍，何时汇报？"></span></td></tr>
+<tr><td>下属反复迟到</td><td><span class="g" data-a="9 点前在工位。两周后我再反馈"></span></td></tr>
+<tr><td>绩效面谈</td><td><span class="g" data-a="你先给自己打多少分？"></span></td></tr>
+<tr><td>提意见前</td><td><span class="g" data-a="从我的角度看到……想听听吗？"></span></td></tr>
+<tr><td>接受别人意见</td><td><span class="g" data-a="您的意见我收到，是不是这几个意思"></span></td></tr>
+<tr><td>对方说「你总是……」</td><td><span class="g" data-a="我不是要指责你，我是要确保节点可控"></span></td></tr>
+<tr><td>调解两人矛盾</td><td><span class="g" data-a="你说痛快了？你到底要什么"></span></td></tr>
+<tr><td>提案被否</td><td><span class="g" data-a="王总的意见已融入第三稿"></span></td></tr>
+<tr><td>对方死守一个立场</td><td><span class="g" data-a="您为什么坚持这个？"></span></td></tr>
+<tr><td>对方说「这不公平」</td><td><span class="g" data-a="按行业惯例都是这样，我拿标准给您"></span></td></tr>
+<tr><td>被要求降价</td><td><span class="g" data-a="可以，如果这周五前定下来"></span></td></tr>
+<tr><td>被拒绝后收尾</td><td><span class="g" data-a="您也帮我想着点，有办法随时说"></span></td></tr>
+<tr><td>首次见客户破冰</td><td><span class="g" data-a="今天来的人真多。你觉得呢？"></span></td></tr>
+<tr><td>求人帮忙后收尾</td><td><span class="g" data-a="以后有用得着我的，随时说"></span></td></tr>
+<tr><td>向上请教</td><td><span class="g" data-a="我想请客户吃饭，您看哪家合适？"></span></td></tr>
+<tr><td>严肃场合被类比挑衅</td><td><span class="g" data-a="比喻挺有趣，接地气也是我们追求"></span></td></tr>
+</table>
+
+<h1 id="p7">七、生活类型题（只用入场券，不用五问设计内容）</h1>
+<div class="note">生活域只做一件事：<b>接住人</b>。不出方案、不讲道理、不设计对方行动。对方没被接住之前，说什么都是新火药。</div>
+<table>
+<tr><th>他 / 场合说</th><th>你接（挖空）</th></tr>
+<tr><td>「累死了」</td><td><span class="g" data-a="你就是累了。很多时候你只是想让我知道"></span></td></tr>
+<tr><td>讲一段带情绪的事</td><td><span class="g" data-a="只回吐最后两三个词，然后沉默 4 秒"></span></td></tr>
+<tr><td>你本能想给方案时</td><td><span class="g" data-a="不出声。心里数：一、二、三、四"></span></td></tr>
+<tr><td>「你到底什么意思」</td><td><span class="g" data-a="我不是要 X，我是要 Y"></span></td></tr>
+<tr><td>孩子磨蹭</td><td><span class="g" data-a="玩具玩了 40 分钟了。现在收，还是再玩 5 分钟"></span></td></tr>
+<tr><td>孩子哭／害怕</td><td><span class="g" data-a="你现在很害怕。我陪你坐一会儿"></span></td></tr>
+<tr><td>孩子考砸了</td><td><span class="g" data-a="这次没考好，你心里也不好受。我在"></span></td></tr>
+<tr><td>孩子说「不想上学」</td><td><span class="g" data-a="听起来是真累了。先说最烦的那一件"></span></td></tr>
+<tr><td>老人唠叨／「你别管了」</td><td><span class="g" data-a="您经验多，这事我想听听您的意见。风险我自己担"></span></td></tr>
+<tr><td>被催婚／催生</td><td><span class="g" data-a="我知道您着急。我也在接触，有进展第一个告诉您"></span></td></tr>
+<tr><td>亲戚问收入</td><td><span class="g" data-a="够花，还在往上走。您家孩子最近怎么样"></span></td></tr>
+<tr><td>被比较「别人家孩子」</td><td><span class="g" data-a="您说的是事实。我家这个也有他的节奏"></span></td></tr>
+<tr><td>伴侣抱怨「你从来不……」</td><td><span class="g" data-a="你意思是这几次我都没顾上，对吗"></span></td></tr>
+<tr><td>伴侣说「算了」</td><td><span class="g" data-a="你不是算了，是说了也没用。我想听"></span></td></tr>
+<tr><td>被调侃</td><td><span class="g" data-a="这个比喻挺有趣 + 把话拉回事实"></span></td></tr>
+<tr><td>饭局冷场</td><td><span class="g" data-a="张总刚才说那个，然后呢"></span></td></tr>
+<tr><td>饭局被劝酒</td><td><span class="g" data-a="今天真不行，我以茶代酒，敬您"></span></td></tr>
+<tr><td>朋友借钱</td><td><span class="g" data-a="这次我帮不了这个数。能帮的部分是 XX"></span></td></tr>
+<tr><td>被催还款</td><td><span class="g" data-a="我认这笔。X 号之前到，到不了你直接说"></span></td></tr>
+<tr><td>夸人</td><td><span class="g" data-a="你这个 XX 是花过心思的"></span></td></tr>
+<tr><td>被夸</td><td><span class="g" data-a="谢谢你，很高兴你发现了这一点"></span></td></tr>
+<tr><td>道歉</td><td><span class="g" data-a="我完全理解你怎么想都不为过"></span></td></tr>
+<tr><td>通话结束前</td><td><span class="g" data-a="还有别的吗？没有我先挂了"></span></td></tr>
+<tr><td>对方讲完一段</td><td><span class="g" data-a="你的意思是……对吗"></span></td></tr>
+<tr><td>初次见面破冰</td><td><span class="g" data-a="你刚才说那个，然后呢？"></span></td></tr>
+<tr><td>想夸一个人</td><td><span class="g" data-a="你会写最长的那个单子，我注意到了"></span></td></tr>
+<tr><td>求人帮小忙</td><td><span class="g" data-a="这件事只有你能判断，半小时够"></span></td></tr>
+<tr><td>别人帮完忙</td><td><span class="g" data-a="这次多谢了，以后有用得着我的随时说"></span></td></tr>
+<tr><td>道歉后请建议</td><td><span class="g" data-a="您从您的角度说说，以后怎么避免"></span></td></tr>
+<tr><td>送礼表达感谢</td><td><span class="g" data-a="不值钱，应景，你收着"></span></td></tr>
+<tr><td>自己情绪说不出</td><td><span class="g" data-a="我现在有点不舒服，等我十分钟"></span></td></tr>
+<tr><td>对方情绪盖子上来了</td><td><span class="g" data-a="我们先缓十分钟，回来接着说"></span></td></tr>
+<tr><td>被调侃接不住</td><td><span class="g" data-a="你想玩？我陪你玩"></span></td></tr>
+<tr><td>对方说「你根本不懂」</td><td><span class="g" data-a="我不懂的部分你说，我听着"></span></td></tr>
+<tr><td>想推进关系一层</td><td><span class="g" data-a="说个事实，这事和我的联系是……"></span></td></tr>
+<tr><td>朋友借过钱给你</td><td><span class="g" data-a="上次的钱我转你了，谢谢"></span></td></tr>
+<tr><td>被人情反复施压</td><td><span class="g" data-a="我理解你的难处，但这次确实没法接"></span></td></tr>
+<tr><td>想结束尴尬闲聊</td><td><span class="g" data-a="我先去忙，回头接着聊"></span></td></tr>
+</table>
+
+<div class="note"><b>最后一句：</b>这些卡不是背完才用，是<b>在填的过程中才记住</b>。每天抽三张，先遮住右栏盲答，答不出的点开看——那就是今天要背的。</div>
+
+</main>
+<script>
+(function(){
+  var gs = Array.prototype.slice.call(document.querySelectorAll('.g'));
+  var KEY = 'comm_recite_v2';
+  var seen;
+  try { seen = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); }
+  catch(e){ seen = new Set(); }
+
+  gs.forEach(function(el, i){
+    var a = el.getAttribute('data-a') || '';
+    el.setAttribute('data-idx', i);
+    var n = Math.max(3, Math.min(a.replace(/\s/g,'').length, 12));
+    var ph = document.createElement('i');
+    ph.className = 'ph';
+    ph.textContent = '＿'.repeat(n);
+    var an = document.createElement('i');
+    an.className = 'an';
+    an.textContent = a;
+    el.appendChild(ph);
+    el.appendChild(an);
+    if (seen.has(String(i))) el.classList.add('done');
+
+    el.addEventListener('click', function(){
+      var open = el.classList.toggle('open');
+      if (open){ seen.add(String(i)); el.classList.add('done'); save(); }
+    });
+  });
+
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify(Array.from(seen))); } catch(e){}
+    update();
+  }
+  function update(){
+    document.getElementById('cnt').textContent = seen.size;
+    document.getElementById('tot').textContent = gs.length;
+    document.getElementById('fill').style.width = (gs.length ? (seen.size/gs.length*100) : 0) + '%';
+  }
+  update();
+
+  var allBtn = document.getElementById('toggleAll');
+  allBtn.addEventListener('click', function(){
+    var on = document.body.classList.toggle('showall');
+    allBtn.textContent = on ? '隐藏全部答案' : '显示全部答案';
+    allBtn.classList.toggle('on', on);
+    if (on){ gs.forEach(function(el){ seen.add(el.getAttribute('data-idx')); el.classList.add('done'); }); save(); }
+  });
+
+  document.getElementById('reset').addEventListener('click', function(){
+    if (!confirm('清空所有复习进度？')) return;
+    seen.clear();
+    gs.forEach(function(el){ el.classList.remove('done','open'); });
+    document.body.classList.remove('showall');
+    allBtn.textContent = '显示全部答案';
+    allBtn.classList.remove('on');
+    save();
+  });
+})();
+</script>
+</body>
+</html>
